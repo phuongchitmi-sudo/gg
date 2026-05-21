@@ -1,0 +1,115 @@
+!DOCTYPE html
+html lang=vi
+head
+    meta charset=UTF-8
+    titleChinh Phục Hình Học - Socratic Journeytitle
+    script src=httpscdn.tailwindcss.comscript
+    style
+        body { background #0f172a; color white; font-family 'Segoe UI', sans-serif; }
+        canvas { background #1e293b; border-radius 12px; }
+        .card { background #1e293b; border 1px solid #334155; }
+    style
+head
+body class=p-4 mdp-8
+
+div class=max-w-4xl mx-auto
+    header class=text-center mb-8
+        h1 class=text-3xl font-bold text-blue-400Chinh Phục Hình Họch1
+        p class=text-gray-400Hành trình khám phá cùng Socratesp
+    header
+
+    div class=grid grid-cols-1 mdgrid-cols-2 gap-6
+        div class=card p-4 flex justify-center items-center
+            canvas id=gameCanvas width=350 height=350canvas
+        div
+
+        div class=card p-6 flex flex-col justify-between
+            div id=questionContainer
+                h2 id=stageTitle class=text-xl font-semibold mb-4 text-purple-400Giai đoạnh2
+                p id=questionText class=text-lg mb-6Đang tải...p
+                div id=options class=grid gap-3div
+            div
+            div id=feedback class=mt-4 p-3 rounded hidden text-sm italicdiv
+        div
+    div
+div
+
+script
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    const stages = [
+        { title Hình chữ nhật (Giai đoạn 1), q Sơn mặt bàn Chúng ta cần đo đường viền hay bề mặt, options [Chu vi, Diện tích], correct 1, shape rect },
+        { title Hình chữ nhật (Giai đoạn 2), q Thay vì đếm từng ô, làm sao tính nhanh số ô, options [Dài + Rộng, Dài x Rộng], correct 1, shape rect_grid },
+        { title Hình vuông (Giai đoạn 3), q Gấp đôi cạnh, diện tích tăng gấp mấy, options [Gấp 2 lần, Gấp 4 lần], correct 1, shape square_double },
+        { title Hình bình hành (Giai đoạn 4), q Nếu cắt một góc tam giác và ghép sang bên kia, hình trở thành gì, options [Hình vuông, Hình chữ nhật], correct 1, shape parallelogram },
+        { title Hình tam giác (Tổng kết), q Diện tích tam giác so với hình chữ nhật cùng đáychiều cao, options [Bằng một nửa, Bằng nhau], correct 0, shape triangle }
+    ];
+
+    let currentStage = 0;
+
+    function draw(shape) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = #60a5fa;
+        ctx.lineWidth = 3;
+
+        if (shape === rect) {
+            ctx.strokeRect(75, 100, 200, 150);
+        } else if (shape === rect_grid) {
+            ctx.strokeRect(75, 100, 200, 150);
+            ctx.strokeStyle = #334155;
+            for(let i=0; i4; i++) ctx.strokeRect(75 + i50, 100, 50, 150);
+        } else if (shape === square_double) {
+            ctx.strokeStyle = #f472b6;
+            ctx.strokeRect(100, 100, 150, 150);
+            ctx.strokeStyle = #38bdf8;
+            ctx.strokeRect(100, 100, 75, 75);
+        } else if (shape === parallelogram) {
+            ctx.beginPath();
+            ctx.moveTo(100, 200); ctx.lineTo(200, 200); ctx.lineTo(250, 100); ctx.lineTo(150, 100); ctx.closePath();
+            ctx.stroke();
+        } else if (shape === triangle) {
+            ctx.beginPath();
+            ctx.moveTo(100, 250); ctx.lineTo(250, 250); ctx.lineTo(175, 100); ctx.closePath();
+            ctx.stroke();
+        }
+    }
+
+    function loadStage() {
+        const stage = stages[currentStage];
+        document.getElementById('stageTitle').innerText = stage.title;
+        document.getElementById('questionText').innerText = stage.q;
+        document.getElementById('feedback').classList.add('hidden');
+        
+        const opts = document.getElementById('options');
+        opts.innerHTML = '';
+        stage.options.forEach((opt, idx) = {
+            const btn = document.createElement('button');
+            btn.className = p-3 bg-blue-600 hoverbg-blue-500 rounded text-white transition;
+            btn.innerText = opt;
+            btn.onclick = () = checkAnswer(idx);
+            opts.appendChild(btn);
+        });
+        draw(stage.shape);
+    }
+
+    function checkAnswer(idx) {
+        const feedback = document.getElementById('feedback');
+        if (idx === stages[currentStage].correct) {
+            feedback.innerText = Chính xác! Tư duy của bạn rất tốt.;
+            feedback.className = mt-4 p-3 rounded bg-green-900 text-green-200;
+            setTimeout(() = {
+                currentStage++;
+                if (currentStage  stages.length) loadStage();
+                else alert(Chúc mừng! Bạn đã hoàn thành hành trình tri thức!);
+            }, 1000);
+        } else {
+            feedback.innerText = Tại sao con nghĩ vậy nhỉ Hãy nhìn lại hình minh họa xem có điều gì mâu thuẫn không;
+            feedback.className = mt-4 p-3 rounded bg-red-900 text-red-200;
+        }
+    }
+
+    loadStage();
+script
+body
+html
